@@ -1,0 +1,69 @@
+Funcionamento do Gravador RFID
+O projeto roda no Arduino Mega 2560 e apresenta os menus em um LCD 20×4. No menu principal, há duas opções: GRAVAR e LER.
+
+Em GRAVAR, o usuário escolhe uma cor e percorre as cartas do kit na mesma tela, que mostra o nome do kit, a posição da carta, seu nome, código e status. ENTER inicia a gravação; CIMA e BAIXO navegam pelas cartas. A operação aguarda um cartão MIFARE Classic, autentica e grava o bloco 4. Depois, relê o bloco e compara os 16 bytes para verificar o resultado.
+
+O conteúdo gravado preserva os bytes 0 a 10 lidos do cartão e coloca nos bytes 11 a 15 o código da carta no formato *XXX*. Essa preservação dos primeiros 11 bytes é uma decisão provisória do projeto.
+
+Em LER, não é necessário escolher kit ou carta. O programa lê o bloco 4, mostra a carta e o código quando reconhecidos e mantém o resultado por pelo menos 2,5 segundos antes de procurar outro cartão. Essa opção é somente de leitura.
+
+Bibliotecas e módulos
+- BoardConfig: centraliza pinos, endereço do LCD e configurações do hardware.
+- ButtonController: lê os quatro botões e aplica debounce.
+- CardCatalog: guarda os nomes e códigos das 25 cartas.
+- KitCatalog: define os quatro kits; atualmente, todos usam o mesmo catálogo de cartas.
+- MenuController: controla as telas, a carta destacada e a navegação.
+- LcdDisplay: desenha as telas no LCD e atualiza as linhas alteradas.
+- Mfrc522Diagnostics: usa a biblioteca MFRC522 1.4.12 para comunicação, identificação e operações MIFARE.
+- MifareReadOperation: executa a leitura do bloco 4 e identifica o código, sem disponibilizar escrita.
+- MifareWriteTransaction: prepara o conteúdo, grava uma vez e verifica a releitura do bloco 4.
+- RfidStartupGate: controla a inicialização do leitor e impede operações quando ele não está pronto.
+
+Pinos e hardware
+Componente	Pino ou configuração
+MFRC522 CS	GPIO 42
+SPI MOSI / MISO / SCK	GPIO 51 / 50 / 52
+SS de hardware do Mega	GPIO 53, configurado como saída
+Reset do MFRC522	Sem GPIO dedicado; NRSTPD deve ficar em nível alto
+LCD 20×4	I²C, endereço 0x27
+SDA / SCL	GPIO 20 / 21
+Botão CIMA	GPIO 47
+Botão BAIXO	GPIO 38
+Botão ENTER	GPIO 49
+Botão VOLTAR	GPIO 48
+Serial	9600 baud
+
+
+Os botões usam inicialmente INPUT_PULLUP e acionamento em nível baixo; esses parâmetros podem ser ajustados em BoardConfig.h.
+Cartas e códigos
+A representação RFID usa asteriscos em torno do código, como *3BZ*.
+
+Carta	Código
+ON	                  | 1ON
+OFF	                  | 1OF
+AGUARDE	              | 2AG
+TEMPO 1 SEGUNDO	      | 2T1
+TEMPO 3 SEGUNDOS	    | 2T3
+TEMPO 5 SEGUNDOS	    | 2T5
+BUZZER	              | 3BZ
+LED	                  | 3LD
+MAIOR QUE	            | 4MA
+MENOR QUE	            | 4ME
+IGUAL	                | 4IG
+SENSOR DE FORÇA	      | 5SF
+SENSOR BÚSSOLA	      | 5BU
+TEMPERATURA E UMIDADE	| 5TH
+SENSOR DE TEMPERATURA	| 5TM
+SENSOR DE CORRENTE	  | 5CE
+SENSOR DE PH	        | 5PH
+SENSOR ULTRASSÔNICO	  | 5SU
+FREQUÊNCIA CARDÍACA	  | 5FC
+PRESSÃO DIFERENCIAL	  | 5PD
+EFEITO HALL	          | 5EH
+SOM	                  | 5DS
+UMIDADE DO SOLO	      | 5US
+PROGRAMÁVEL 1	        | 6P1
+PROGRAMÁVEL 2	        | 6P2
+
+
+Os kits disponíveis são VERMELHO, VERDE, AZUL e LARANJA. Cada um apresenta as mesmas 25 cartas.
